@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Responsive Romantic Scene</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { 
+    background: #000; 
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 15px;
+  }
+  
+  #scene {
+    position: relative;
+    width: 100%;
+    max-width: 600px; /* Batas maksimal lebar container */
+    min-height: 600px;
+    background: linear-gradient(180deg, #0a0010 0%, #1a0020 40%, #0d0015 100%);
+    border-radius: 16px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    padding: 20px;
+  }
+
+  /* Particle stars */
+  .star {
+    position: absolute;
+    border-radius: 50%;
+    background: white;
+    animation: twinkle var(--d, 3s) ease-in-out infinite;
+    opacity: 0;
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0; }
+    50% { opacity: var(--max-op, 0.7); }
+  }
+
+  /* Phase 1: floating blobs */
+  .blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(30px);
+    opacity: 0;
+    animation: floatBlob var(--bd, 4s) ease-in-out infinite;
+  }
+  @keyframes floatBlob {
+    0%, 100% { transform: translate(0, 0) scale(1); opacity: 0; }
+    30% { opacity: var(--bo, 0.5); }
+    60% { transform: translate(var(--bx, 20px), var(--by, -20px)) scale(1.1); opacity: var(--bo, 0.5); }
+    100% { transform: translate(0, 0) scale(1); opacity: 0; }
+  }
+
+  /* SVG rose - Dibikin responsif */
+  #rose-svg {
+    position: relative;
+    z-index: 10;
+    opacity: 0;
+    width: 100%;
+    max-width: 260px;
+    height: auto;
+    transform: scale(0.3) translateY(60px);
+    transition: opacity 1s, transform 1.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  #rose-svg.visible {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+
+  /* Petals animation */
+  .petal { transform-origin: 50% 100%; }
+
+  @keyframes petalUnfurl {
+    0% { transform: scale(0) rotate(var(--pr, 0deg)); opacity: 0; }
+    60% { opacity: 1; }
+    100% { transform: scale(1) rotate(var(--pr, 0deg)); opacity: 1; }
+  }
+
+  @keyframes gentleSway {
+    0%, 100% { transform: rotate(-1deg); }
+    50% { transform: rotate(1deg); }
+  }
+
+  #rose-group {
+    animation: gentleSway 4s ease-in-out infinite;
+    transform-origin: 50% 95%;
+  }
+
+  /* Sparkle particles around rose */
+  .sparkle {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    background: #ff6b9d;
+    border-radius: 50%;
+    pointer-events: none;
+    animation: sparklePop var(--sd, 1.5s) ease-out forwards;
+    opacity: 0;
+  }
+  @keyframes sparklePop {
+    0% { transform: translate(0,0) scale(0); opacity: 1; }
+    100% { transform: translate(var(--sx, 0px), var(--sy, -60px)) scale(0); opacity: 0; }
+  }
+
+  /* Couple scene - Dibikin responsif */
+  #couple-scene {
+    display: none;
+    position: relative;
+    z-index: 20;
+    width: 100%;
+    animation: fadeInUp 1s ease forwards;
+  }
+  #couple-svg {
+    width: 100%;
+    max-width: 420px;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+  }
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(40px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Heart float */
+  .heart-float {
+    position: absolute;
+    font-size: 18px;
+    animation: heartRise var(--hd, 3s) ease-in-out infinite;
+    opacity: 0;
+  }
+  @keyframes heartRise {
+    0% { transform: translateY(0) scale(1); opacity: 0.9; }
+    100% { transform: translateY(-120px) scale(0.3); opacity: 0; }
+  }
+
+  /* Buttons */
+  .btn-row {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-top: 16px;
+    flex-wrap: wrap;
+    position: relative;
+    z-index: 30;
+  }
+
+  .btn {
+    padding: 10px 22px;
+    border-radius: 50px;
+    border: 1.5px solid rgba(255,100,150,0.6);
+    background: rgba(180,30,80,0.25);
+    color: #ffb3cc;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.3s;
+    backdrop-filter: blur(8px);
+  }
+  .btn:hover {
+    background: rgba(220,60,110,0.5);
+    border-color: #ff6b9d;
+    color: #fff;
+    transform: scale(1.05);
+  }
+  .btn.active {
+    background: rgba(220,60,110,0.6);
+    border-color: #ff6b9d;
+    color: #fff;
+  }
+
+  .title-text {
+    color: rgba(255,180,210,0.9);
+    font-size: 13px;
+    text-align: center;
+    margin-bottom: 8px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    position: relative;
+    z-index: 30;
+  }
+
+  /* Message */
+  #love-msg {
+    position: absolute;
+    bottom: 20px;
+    left: 10px; 
+    right: 10px;
+    text-align: center;
+    color: rgba(255,200,220,0.85);
+    font-size: 14px;
+    font-style: italic;
+    z-index: 30;
+    opacity: 0;
+    transition: opacity 0.8s;
+  }
+  #love-msg.show { opacity: 1; }
+
+  /* Media Queries untuk Layar HP / Responsif */
+  @media (max-width: 480px) {
+    #scene {
+      min-height: 500px; /* Kurangi tinggi di layar kecil */
+    }
+    .btn {
+      padding: 8px 16px;
+      font-size: 12px; /* Perkecil font tombol */
+    }
+    #love-msg {
+      font-size: 12px;
+      bottom: 15px;
+    }
+    #rose-svg {
+      max-width: 220px; /* Perkecil sedikit mawar di HP */
+    }
+  }
+</style>
+</head>
+<body>
+
+<div id="scene">
+  <div id="stars"></div>
+  <div id="blobs"></div>
+
+  <svg id="rose-svg" viewBox="0 0 260 320">
+    <defs>
+      <radialGradient id="rg1" cx="50%" cy="60%" r="50%">
+        <stop offset="0%" stop-color="#ff2060"/>
+        <stop offset="100%" stop-color="#8b0030"/>
+      </radialGradient>
+      <radialGradient id="rg2" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#ff4080"/>
+        <stop offset="100%" stop-color="#c0003a"/>
+      </radialGradient>
+      <radialGradient id="rg3" cx="40%" cy="40%" r="55%">
+        <stop offset="0%" stop-color="#ff6090"/>
+        <stop offset="100%" stop-color="#aa0030"/>
+      </radialGradient>
+      <linearGradient id="stemGrad" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#1a6b20"/>
+        <stop offset="100%" stop-color="#2d9e35"/>
+      </linearGradient>
+      <filter id="glow">
+        <feGaussianBlur stdDeviation="3" result="b"/>
+        <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+    </defs>
+
+    <g id="rose-group">
+      <path d="M130 270 Q128 240 125 210 Q122 185 130 170" 
+            stroke="url(#stemGrad)" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <path d="M127 230 Q118 224 116 218" stroke="#1a6b20" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <path d="M126 245 Q115 243 112 238" stroke="#1a6b20" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <path id="leaf1" d="M125 220 Q100 205 92 190 Q108 192 125 210Z" fill="#2d9e35" opacity="0"/>
+      <path id="leaf2" d="M128 235 Q155 220 162 205 Q148 210 128 230Z" fill="#259030" opacity="0"/>
+
+      <g id="petals-outer">
+        <ellipse class="petal" cx="130" cy="165" rx="28" ry="42" fill="url(#rg1)" style="--pr:0deg; transform-origin:130px 200px; opacity:0"/>
+        <ellipse class="petal" cx="130" cy="165" rx="28" ry="42" fill="url(#rg1)" style="--pr:51deg; transform-origin:130px 200px; opacity:0"/>
+        <ellipse class="petal" cx="130" cy="165" rx="28" ry="42" fill="url(#rg1)" style="--pr:102deg; transform-origin:130px 200px; opacity:0"/>
+        <ellipse class="petal" cx="130" cy="165" rx="28" ry="42" fill="url(#rg1)" style="--pr:153deg; transform-origin:130px 200px; opacity:0"/>
+        <ellipse class="petal" cx="130" cy="165" rx="28" ry="42" fill="url(#rg1)" style="--pr:204deg; transform-origin:130px 200px; opacity:0"/>
+        <ellipse class="petal" cx="130" cy="165" rx="28" ry="42" fill="url(#rg1)" style="--pr:255deg; transform-origin:130px 200px; opacity:0"/>
+        <ellipse class="petal" cx="130" cy="165" rx="28" ry="42" fill="url(#rg1)" style="--pr:306deg; transform-origin:130px 200px; opacity:0"/>
+      </g>
+
+      <g id="petals-mid">
+        <ellipse class="petal" cx="130" cy="150" rx="20" ry="32" fill="url(#rg2)" style="--pr:25deg; transform-origin:130px 185px; opacity:0"/>
+        <ellipse class="petal" cx="130" cy="150" rx="20" ry="32" fill="url(#rg2)" style="--pr:85deg; transform-origin:130px 185px; opacity:0"/>
+        <ellipse class="petal" cx="130" cy="150" rx="20" ry="32" fill="url(#rg2)" style="--pr:145deg; transform-origin:130px 185px; opacity:0"/>
+        <ellipse class="petal" cx="130" cy="150" rx="20" ry="32" fill="url(#rg2)" style="--pr:205deg; transform-origin:130px 185px; opacity:0"/>
+        <ellipse class="petal" cx="130" cy="150" rx="20" ry="32" fill="url(#rg2)" style="--pr:265deg; transform-origin:130px 185px; opacity:0"/>
+        <ellipse class="petal" cx="130" cy="150" rx="20" ry="32" fill="url(#rg2)" style="--pr:325deg; transform-origin:130px 185px; opacity:0"/>
+      </g>
+
+      <g id="petals-inner">
+        <ellipse class="petal" cx="130" cy="140" rx="13" ry="22" fill="url(#rg3)" style="--pr:0deg; transform-origin:130px 168px; opacity:0"/>
+        <ellipse class="petal" cx="130" cy="140" rx="13" ry="22" fill="url(#rg3)" style="--pr:72deg; transform-origin:130px 168px; opacity:0"/>
+        <ellipse class="petal" cx="130" cy="140" rx="13" ry="22" fill="url(#rg3)" style="--pr:144deg; transform-origin:130px 168px; opacity:0"/>
+        <ellipse class="petal" cx="130" cy="140" rx="13" ry="22" fill="url(#rg3)" style="--pr:216deg; transform-origin:130px 168px; opacity:0"/>
+        <ellipse class="petal" cx="130" cy="140" rx="13" ry="22" fill="url(#rg3)" style="--pr:288deg; transform-origin:130px 168px; opacity:0"/>
+      </g>
+
+      <circle id="bud" cx="130" cy="148" r="10" fill="#cc0040" opacity="0" filter="url(#glow)"/>
+      <circle cx="130" cy="148" r="5" fill="#ff2060" opacity="0" id="bud2"/>
+    </g>
+  </svg>
+
+  <div id="sparkles" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:15;"></div>
+
+  <div id="couple-scene">
+    <svg id="couple-svg" viewBox="0 0 400 300">
+      <defs>
+        <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#fff9e0" stop-opacity="0.3"/>
+          <stop offset="100%" stop-color="#fff9e0" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="groundGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#1a0d2e"/>
+          <stop offset="100%" stop-color="#0d0015"/>
+        </linearGradient>
+      </defs>
+
+      <circle cx="340" cy="50" r="35" fill="url(#moonGlow)" />
+      <circle cx="340" cy="50" r="22" fill="#fff8d0" opacity="0.9"/>
+      <circle cx="348" cy="44" r="16" fill="#1a0020"/>
+
+      <circle cx="30" cy="40" r="1.5" fill="white" opacity="0.7"/>
+      <circle cx="80" cy="20" r="1" fill="white" opacity="0.6"/>
+      <circle cx="150" cy="35" r="1.5" fill="white" opacity="0.8"/>
+      <circle cx="210" cy="15" r="1" fill="white" opacity="0.5"/>
+      <circle cx="260" cy="55" r="1" fill="white" opacity="0.6"/>
+      <circle cx="60" cy="80" r="1" fill="white" opacity="0.4"/>
+      <circle cx="290" cy="25" r="1.5" fill="white" opacity="0.7"/>
+
+      <ellipse cx="200" cy="285" rx="200" ry="25" fill="url(#groundGrad)"/>
+
+      <path d="M0 270 Q200 255 400 270" stroke="#2a1040" stroke-width="2" fill="none"/>
+
+      <rect x="148" y="200" width="14" height="60" rx="5" fill="#1a1a4a"/>
+      <rect x="163" y="200" width="14" height="60" rx="5" fill="#1a1a4a"/>
+      <ellipse cx="155" cy="260" rx="10" ry="5" fill="#0a0a1a"/>
+      <ellipse cx="170" cy="260" rx="10" ry="5" fill="#0a0a1a"/>
+      <rect x="142" y="150" width="40" height="55" rx="10" fill="#2a2a7a"/>
+      <path d="M155 150 L162 160 L169 150" fill="#3a3a9a" stroke="none"/>
+      <circle cx="162" cy="135" r="22" fill="#c8956c"/>
+      <path d="M140 128 Q148 112 162 110 Q176 112 184 128 Q178 118 162 116 Q146 118 140 128Z" fill="#2a1800"/>
+      <circle cx="156" cy="133" r="3" fill="#2a1800"/>
+      <circle cx="168" cy="133" r="3" fill="#2a1800"/>
+      <path d="M156 141 Q162 146 168 141" stroke="#8b5e3c" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+
+      <path id="man-arm" d="M182 175 Q215 165 235 155" stroke="#2a2a7a" stroke-width="12" fill="none" stroke-linecap="round"/>
+      <path d="M182 175 Q215 165 235 155" stroke="#c8956c" stroke-width="6" fill="none" stroke-linecap="round" opacity="0.4"/>
+
+      <g id="gift-rose">
+        <path d="M235 155 L235 175" stroke="#2a7a2a" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="235" cy="150" r="10" fill="#cc2255"/>
+        <ellipse cx="228" cy="148" rx="7" ry="5" fill="#ee3366" transform="rotate(-30 228 148)"/>
+        <ellipse cx="242" cy="148" rx="7" ry="5" fill="#ee3366" transform="rotate(30 242 148)"/>
+        <circle cx="235" cy="150" r="5" fill="#ff4477"/>
+        <path d="M235 165 Q226 160 224 153" stroke="#2a7a2a" stroke-width="2" fill="none" stroke-linecap="round"/>
+      </g>
+
+      <path d="M248 200 Q240 260 232 270 Q248 275 264 270 Q270 265 278 260 Q280 260 280 255 Q272 200 272 200Z" fill="#cc2266"/>
+      <rect x="245" y="152" width="38" height="52" rx="10" fill="#cc2266"/>
+      <path d="M237 125 Q232 160 235 200" stroke="#2a1800" stroke-width="12" fill="none" stroke-linecap="round"/>
+      <path d="M283 125 Q288 160 286 200" stroke="#2a1800" stroke-width="10" fill="none" stroke-linecap="round"/>
+      <circle cx="261" cy="122" r="21" fill="#f0b090"/>
+      <path d="M240 118 Q248 100 261 98 Q274 100 282 118 Q276 108 261 106 Q246 108 240 118Z" fill="#2a1800"/>
+      <path d="M254 119 Q257 116 260 119" stroke="#2a1800" stroke-width="1.5" fill="none"/>
+      <path d="M262 119 Q265 116 268 119" stroke="#2a1800" stroke-width="1.5" fill="none"/>
+      <ellipse cx="252" cy="125" rx="6" ry="3" fill="#ff7799" opacity="0.5"/>
+      <ellipse cx="270" cy="125" rx="6" ry="3" fill="#ff7799" opacity="0.5"/>
+      <path d="M254 130 Q261 136 268 130" stroke="#c0705a" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      <path d="M248 170 Q230 162 230 155" stroke="#cc2266" stroke-width="10" fill="none" stroke-linecap="round"/>
+      <path d="M248 170 Q230 162 230 155" stroke="#f0b090" stroke-width="5" fill="none" stroke-linecap="round" opacity="0.5"/>
+
+      <text id="h1" x="200" y="100" font-size="20" opacity="0" fill="#ff4488">♥</text>
+      <text id="h2" x="215" y="80" font-size="14" opacity="0" fill="#ff6699">♥</text>
+      <text id="h3" x="190" y="85" font-size="16" opacity="0" fill="#ff3377">♥</text>
+
+      <text x="200" y="295" text-anchor="middle" font-size="11" fill="rgba(255,180,210,0.7)" font-family="sans-serif">✨ Moment of Love ✨</text>
+    </svg>
+
+    <div id="heart-container" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;overflow:hidden;"></div>
+  </div>
+
+  <p class="title-text" id="phase-label">Bunga mawar mekar...</p>
+  <div class="btn-row">
+    <button class="btn active" id="btn-rose" onclick="showRose()">🌹 Lihat Mawar</button>
+    <button class="btn" id="btn-couple" onclick="showCouple()">💑 Adegan Romantis</button>
+  </div>
+
+  <div id="love-msg">❝ Seperti kelopak mawar yang mekar, cintaku tumbuh untukmu ❞</div>
+</div>
+
+<script>
+  // Script javascript sama sekali tidak dirubah karena perhitungan 
+  // SVG viewBox sudah di-handle otomatis oleh browser.
+  
+  const starsEl = document.getElementById('stars');
+  for(let i=0;i<60;i++){
+    const s = document.createElement('div');
+    s.className = 'star';
+    s.style.cssText = `
+      left:${Math.random()*100}%;
+      top:${Math.random()*100}%;
+      width:${Math.random()*2.5+0.5}px;
+      height:${Math.random()*2.5+0.5}px;
+      --d:${Math.random()*3+1.5}s;
+      --max-op:${Math.random()*0.6+0.2};
+      animation-delay:${Math.random()*4}s;
+    `;
+    starsEl.appendChild(s);
+  }
+
+  const blobsEl = document.getElementById('blobs');
+  const blobColors = [
+    {c:'#cc0040',op:0.4},{c:'#880022',op:0.35},{c:'#ff2060',op:0.3},
+    {c:'#aa0030',op:0.3},{c:'#660011',op:0.4}
+  ];
+  for(let i=0;i<8;i++){
+    const b = document.createElement('div');
+    b.className = 'blob';
+    const col = blobColors[i % blobColors.length];
+    const size = Math.random()*80+60;
+    b.style.cssText = `
+      left:${Math.random()*100}%;
+      top:${Math.random()*100}%;
+      width:${size}px;height:${size}px;
+      background:${col.c};
+      --bo:${col.op};
+      --bd:${Math.random()*4+3}s;
+      --bx:${(Math.random()-0.5)*60}px;
+      --by:${(Math.random()-0.5)*60}px;
+      animation-delay:${Math.random()*5}s;
+    `;
+    blobsEl.appendChild(b);
+  }
+
+  function bloomRose(){
+    const svg = document.getElementById('rose-svg');
+    svg.classList.add('visible');
+
+    const outerPetals = document.querySelectorAll('#petals-outer .petal');
+    outerPetals.forEach((p,i) => {
+      setTimeout(()=>{
+        p.style.animation = `petalUnfurl 0.8s cubic-bezier(0.22,1,0.36,1) forwards`;
+        p.style.animationDelay = `${i*0.07}s`;
+        p.style.opacity = '1';
+        const angle = i * (360/7);
+        p.style.transform = `rotate(${angle}deg)`;
+        p.style.transformOrigin = '130px 200px';
+      }, 400 + i*80);
+    });
+
+    const midPetals = document.querySelectorAll('#petals-mid .petal');
+    midPetals.forEach((p,i) => {
+      setTimeout(()=>{
+        p.style.opacity = '1';
+        p.style.transition = 'all 0.7s cubic-bezier(0.22,1,0.36,1)';
+        const angle = 25 + i * 60;
+        p.style.transform = `rotate(${angle}deg)`;
+        p.style.transformOrigin = '130px 185px';
+      }, 900 + i*100);
+    });
+
+    const innerPetals = document.querySelectorAll('#petals-inner .petal');
+    innerPetals.forEach((p,i) => {
+      setTimeout(()=>{
+        p.style.opacity = '1';
+        p.style.transition = 'all 0.6s cubic-bezier(0.22,1,0.36,1)';
+        const angle = i * 72;
+        p.style.transform = `rotate(${angle}deg)`;
+        p.style.transformOrigin = '130px 168px';
+      }, 1300 + i*80);
+    });
+
+    setTimeout(()=>{
+      document.getElementById('bud').style.opacity = '1';
+      document.getElementById('bud').style.transition = 'opacity 0.5s';
+      document.getElementById('bud2').style.opacity = '1';
+      document.getElementById('bud2').style.transition = 'opacity 0.5s';
+    }, 1700);
+
+    setTimeout(()=>{
+      document.getElementById('leaf1').style.opacity = '1';
+      document.getElementById('leaf1').style.transition = 'opacity 0.6s';
+      document.getElementById('leaf2').style.opacity = '1';
+      document.getElementById('leaf2').style.transition = 'opacity 0.6s';
+    }, 2000);
+
+    setTimeout(spawnSparkles, 1500);
+    setTimeout(spawnSparkles, 2200);
+    setTimeout(()=>{
+      const msg = document.getElementById('love-msg');
+      msg.classList.add('show');
+    }, 2500);
+  }
+
+  function spawnSparkles(){
+    const container = document.getElementById('sparkles');
+    const colors = ['#ff6b9d','#ffb3cc','#ff3366','#fff0f5','#ffaabb'];
+    for(let i=0;i<12;i++){
+      const s = document.createElement('div');
+      s.className = 'sparkle';
+      const angle = Math.random() * Math.PI * 2;
+      const dist = Math.random() * 80 + 30;
+      s.style.cssText = `
+        left:calc(50% + ${Math.cos(angle)*dist}px);
+        top:calc(45% + ${Math.sin(angle)*dist}px);
+        background:${colors[Math.floor(Math.random()*colors.length)]};
+        width:${Math.random()*6+3}px;
+        height:${Math.random()*6+3}px;
+        --sx:${(Math.random()-0.5)*80}px;
+        --sy:${-(Math.random()*60+20)}px;
+        --sd:${Math.random()*1+0.8}s;
+        animation-delay:${Math.random()*0.5}s;
+      `;
+      container.appendChild(s);
+      setTimeout(()=>s.remove(), 2500);
+    }
+  }
+
+  function showRose(){
+    document.getElementById('rose-svg').style.display = 'block';
+    document.getElementById('couple-scene').style.display = 'none';
+    document.getElementById('btn-rose').classList.add('active');
+    document.getElementById('btn-couple').classList.remove('active');
+    document.getElementById('phase-label').textContent = 'Bunga mawar mekar...';
+    document.getElementById('love-msg').textContent = '❝ Seperti kelopak mawar yang mekar, cintaku tumbuh untukmu ❞';
+    document.getElementById('love-msg').classList.add('show');
+  }
+
+  function showCouple(){
+    document.getElementById('rose-svg').style.display = 'none';
+    const cs = document.getElementById('couple-scene');
+    cs.style.display = 'block';
+    document.getElementById('btn-couple').classList.add('active');
+    document.getElementById('btn-rose').classList.remove('active');
+    document.getElementById('phase-label').textContent = 'Momen romantis...';
+    document.getElementById('love-msg').textContent = '❝ Satu mawar untukmu, sejuta cinta dalam hatiku ❞';
+    document.getElementById('love-msg').classList.add('show');
+    animateHearts();
+  }
+
+  let heartInterval = null;
+  function animateHearts(){
+    if(heartInterval) clearInterval(heartInterval);
+    const container = document.getElementById('heart-container');
+
+    const hs = [
+      {el:'h1', delay:0},{el:'h2', delay:400},{el:'h3', delay:200}
+    ];
+    hs.forEach(h=>{
+      const el = document.getElementById(h.el);
+      if(!el) return;
+      function animH(){
+        el.setAttribute('opacity','0.9');
+        el.style.transition = 'none';
+        let y = parseFloat(el.getAttribute('y'));
+        let start = null;
+        function step(ts){
+          if(!start) start=ts;
+          const prog = Math.min((ts-start)/2000, 1);
+          const newY = y - prog*80;
+          const op = 0.9 * (1-prog);
+          el.setAttribute('y', newY);
+          el.setAttribute('opacity', op);
+          if(prog < 1) requestAnimationFrame(step);
+          else {
+            el.setAttribute('y', y);
+            setTimeout(animH, Math.random()*1500+800);
+          }
+        }
+        requestAnimationFrame(step);
+      }
+      setTimeout(animH, h.delay);
+    });
+
+    heartInterval = setInterval(()=>{
+      const h = document.createElement('div');
+      h.className = 'heart-float';
+      const emojis = ['♥','❤','💕','💗','💖'];
+      h.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+      h.style.cssText = `
+        left:${Math.random()*80+10}%;
+        bottom:${Math.random()*30+10}%;
+        color:${['#ff4488','#ff6699','#ffaacc','#ff2266'][Math.floor(Math.random()*4)]};
+        font-size:${Math.random()*16+12}px;
+        --hd:${Math.random()*2+2}s;
+        animation-delay:0s;
+      `;
+      container.appendChild(h);
+      setTimeout(()=>h.remove(), 4000);
+    }, 600);
+  }
+
+  setTimeout(bloomRose, 600);
+</script>
+</body>
+</html>
